@@ -531,7 +531,8 @@ function loadRows(){
   ROWS=DATA.rows.map(r=>({ms:serialToMs(r[0]),pvp:r[1],pvpsin:r[2],ieh:r[3],pai:r[4],gp:r[5],pge:r[6]||null,plt:r[7]||null})).sort((a,b)=>a.ms-b.ms);
 }
 loadRows();
-const lastRow=()=>{for(let i=ROWS.length-1;i>=0;i--)if(ROWS[i].pvp!=null)return ROWS[i];return ROWS[ROWS.length-1]};
+// Última fecha con precio: la Excel (PVP) o la calculadora oficial del Ministerio (Pmed), que publica antes
+const lastRow=()=>{for(let i=ROWS.length-1;i>=0;i--)if(ROWS[i].pvp!=null||ROWS[i].pge!=null)return ROWS[i];return ROWS[ROWS.length-1]};
 
 function val(row,basis,ge75){
   if(basis==="pvp")return row.pvp;
