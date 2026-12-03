@@ -134,20 +134,28 @@ OFICIAL_DESDE = dt.date(2026, 1, 1)   # desde aquí manda la calculadora oficial
 def api_precios(inferior_mma):
     """{fecha: (pai, precio)} de la calculadora oficial. El servicio rechaza una fecha
     final posterior a la última publicada y dice cuál es («No hay datos a partir de dd/mm/aaaa»)."""
+    # La aplicación abre una sesión (GetEntorno) antes de pedir precios: se hace igual, guardando sus cookies
+    import http.cookiejar
+    abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    cab = {**HEADERS, "Content-Type": "application/json", "Accept": "application/json, text/plain, */*",
+           "Origin": "https://apps.fomento.gob.es",
+           "Referer": "https://apps.fomento.gob.es/preciogasoleo/angular_proyecto/client/gasoleoCambio"}
+    abridor.open(urllib.request.Request(API.replace("GetPreciosGasoleo", "GetEntorno") + "?withCredentials=true",
+                                        data=b"{}", method="POST", headers=cab), timeout=60).read()
     hasta = dt.date.today()
     for _ in range(3):
         cuerpo = json.dumps({"fechaContrato": API_DESDE.isoformat() + "T00:00:00.000Z",
                              "fechaTransporte": hasta.isoformat() + "T00:00:00.000Z",
                              "inferiorMMA": inferior_mma}).encode()
-        req = urllib.request.Request(API, data=cuerpo, method="POST",
-                                     headers={**HEADERS, "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            j = json.loads(r.read().decode("utf-8"))
+        req = urllib.request.Request(API + "?withCredentials=true", data=cuerpo, method="POST", headers=cab)
+        with abridor.open(req, timeout=60) as r:
+            texto = r.read().decode("utf-8")
+        j = json.loads(texto)
         if j.get("precios"):
             return {dt.date.fromisoformat(p["fecha"][:10]): (p.get("pai"), p.get("precio")) for p in j["precios"]}
         m = re.search(r"a partir de (\d{2})/(\d{2})/(\d{4})", j.get("mensajeInformativo") or "")
         if not m:
-            raise RuntimeError(f"Respuesta inesperada de la calculadora oficial: {j.get('mensajeInformativo')}")
+            raise RuntimeError(f"Respuesta inesperada de la calculadora oficial: {texto[:300]}")
         hasta = dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
     raise RuntimeError("La calculadora oficial no devolvió precios")
 
