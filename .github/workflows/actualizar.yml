@@ -3,9 +3,11 @@ name: Actualizar precios del gasóleo
 
 on:
   schedule:
-    # Cada 2 horas de miércoles a viernes, de 07:17 a 21:17 UTC (8:17 a 22:17 en invierno en España).
-    # Solo se guarda un cambio cuando el Ministerio ha publicado datos nuevos.
-    - cron: "17 7-21/2 * * 3-5"
+    # GitHub retrasa o se salta a menudo las ejecuciones programadas (el 2/12/2026 no hizo ninguna),
+    # así que se comprueba cada hora de miércoles a viernes y, por si el Ministerio publica tarde,
+    # una vez al día el resto de la semana. Solo se guarda un cambio cuando hay datos nuevos.
+    - cron: "17 * * * 3-5"
+    - cron: "47 8 * * 0,1,2,6"
   workflow_dispatch: {}
   # También al cambiar el script o esta tarea, para comprobar que siguen funcionando.
   push:
