@@ -2,7 +2,7 @@
 // - Precios (../data.json, compartidos con la calculadora principal): primero la red; sin conexión, la última copia.
 // - La página: primero la red; sin conexión, la copia guardada.
 // - Imágenes, manifiesto y tipografías: copia guardada y actualización por detrás.
-const VERSION = "actm-gasoleo-v2";
+const VERSION = "actm-gasoleo-v3";
 const BASICOS = [
   "./", "manifest.webmanifest", "../data.json",
   "img/actm-marca.png", "img/favicon.png", "img/apple-touch-icon.png",
